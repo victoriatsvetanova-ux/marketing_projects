@@ -1,0 +1,11 @@
+FICTIONAL EXAMPLE. Harbourline Logistics and Relaydesk are invented.
+Interviewer: What was support like before Relaydesk?
+Dana (Head of Support, Harbourline): Honestly, we were drowning. Tickets lived in three inboxes and nobody knew who owned what.
+Interviewer: What changed?
+Dana: We moved everything into one queue in about 2 weeks. First response time went from 9 hours to 2 hours.
+Interviewer: How did the team take it?
+Dana: My agents stopped asking "is anyone on this?" That question just disappeared.
+Interviewer: Any other results?
+Dana: Our satisfaction score went from 78 to 91 over two quarters. I wouldn't put all of that on the tool, we also hired one person.
+Interviewer: Anything you'd improve?
+Dana: Reporting. I still export to a spreadsheet for the board.
