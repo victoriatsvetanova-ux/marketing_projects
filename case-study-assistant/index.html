@@ -87,6 +87,9 @@ canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
 <section><h3 class="sub">Carousel</h3><p class="mute">Edit the text under any slide and the image updates. The last slide is the call to action.</p>
 <div class="item" id="style"><h3>Carousel style</h3>
 <div class="row"><label for="bg1">First slide background</label><input type="color" id="bg1" value="#590016"><label class="sr" for="bg1hex">First slide background hex code</label><input type="text" id="bg1hex" value="#590016" maxlength="7" style="width:8.5rem"></div>
+<div class="row"><label for="fontSel">Text font</label><select id="fontSel"><option value="mont">Montserrat (default)</option><option value="hel">Helvetica</option><option value="ari">Arial</option><option value="tnr">Times New Roman</option></select></div>
+<div class="row"><label for="txtc">Text colour</label><input type="color" id="txtc" value="#ffffff"><label class="sr" for="txthex">Text colour hex code</label><input type="text" id="txthex" placeholder="Automatic" maxlength="7" style="width:8.5rem"><button type="button" class="alt" id="txtAuto" hidden>Back to automatic</button></div>
+<p id="txtNote" class="warn" role="status"></p>
 <div class="row"><label for="logo">Logo, top left of every slide</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button type="button" class="alt" id="logoRm" hidden>Remove logo</button></div>
 <p id="logoNote" class="warn" role="status"></p>
 <div class="row"><label><input type="checkbox" id="vOn"> Add a visual to the first slide</label></div>
@@ -155,7 +158,12 @@ slides:[
 {heading:"78 to 91",body:"Satisfaction score over two quarters. The team also hired one person."},
 {heading:"See the full story",body:"How Harbourline Logistics moved to one queue.",cta:"Read the case study",link:""}]};
 let data=null,src="",sample=null,downloads=null,isDemo=false,step=1,showGo=false;
-let slideBg="#590016",logoImg=null;
+let slideBg="#590016",logoImg=null,txtCol=null,fontKey="mont";
+const FONTS={mont:"'Montserrat',sans-serif",hel:"Helvetica,Arial,sans-serif",ari:"Arial,Helvetica,sans-serif",tnr:"'Times New Roman',Times,serif"};
+const FF=()=>FONTS[fontKey]||FONTS.mont;
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const lum=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((t,v,k)=>t+v*[.2126,.7152,.0722][k],0)};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const KEY="csa-v5";
 function setStep(n,focus=true){
   if(n>1&&!data)n=1;
@@ -167,7 +175,7 @@ function setStep(n,focus=true){
   save();
 }
 document.querySelectorAll("[data-go]").forEach(b=>{b.onclick=()=>setStep(+b.dataset.go)});
-function save(){try{localStorage.setItem(KEY,JSON.stringify({data,src,step,slideBg,fl,company:$("company").value,product:$("product").value}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({data,src,step,slideBg,txtCol,fontKey,fl,company:$("company").value,product:$("product").value}))}catch(e){}}
 const norm=s=>String(s).toLowerCase().replace(/[“”"‘’']/g,"").replace(/\s+/g," ").trim();
 const found=q=>{const p=String(q).split(/…|\.\.\./).map(x=>norm(x).replace(/[.,!?]+$/,"")).filter(Boolean);return p.length>0&&p.every(x=>norm(src).includes(x))};
 const nums=s=>String(s).match(/\d+(?:[.,]\d+)*/g)||[];
@@ -184,38 +192,38 @@ function geo(i){
 }
 function draw(c,s,i){
   const x=c.getContext("2d"),first=i===0,exp=!!c.dataset.export,last=!!data&&i===data.slides.length-1&&!!s.cta;
-  const g=geo(i),dark=first&&isDark(slideBg),mute=first?(dark?"#f6e7ec":"#6c565f"):"#566a74";
+  const g=geo(i),dark=first&&isDark(slideBg),mute=txtCol?hexA(txtCol,.8):first?(dark?"#f6e7ec":"#6c565f"):"#566a74";
   x.fillStyle=first?slideBg:"#f5f7f8";x.fillRect(0,0,1080,1350);
   if(g.vis){const [vx,vy,vw,vh]=g.vis;
     if(visualImg){const iw=visualImg.naturalWidth,ih=visualImg.naturalHeight,k=Math.max(vw/iw,vh/ih),sw=vw/k,sh=vh/k;
       x.save();rr(x,vx,vy,vw,vh,24);x.clip();x.drawImage(visualImg,(iw-sw)/2,(ih-sh)/2,sw,sh,vx,vy,vw,vh);x.restore()}
     else if(!exp){x.fillStyle=dark?"rgba(255,255,255,.08)":"rgba(42,26,32,.05)";rr(x,vx,vy,vw,vh,24);x.fill();
       x.setLineDash([16,12]);x.lineWidth=3;x.strokeStyle=dark?"rgba(255,255,255,.55)":"rgba(42,26,32,.35)";rr(x,vx,vy,vw,vh,24);x.stroke();x.setLineDash([]);
-      x.font="600 32px 'Montserrat',sans-serif";x.fillStyle=dark?"rgba(255,255,255,.75)":"rgba(42,26,32,.55)";x.textBaseline="middle";x.textAlign="center";x.fillText("Your visual",vx+vw/2,vy+vh/2);x.textAlign="left";x.textBaseline="top"}}
+      x.font=`600 32px ${FF()}`;x.fillStyle=dark?"rgba(255,255,255,.75)":"rgba(42,26,32,.55)";x.textBaseline="middle";x.textAlign="center";x.fillText("Your visual",vx+vw/2,vy+vh/2);x.textAlign="left";x.textBaseline="top"}}
   const limit=Math.min(g.lim,last?640:950);
   let hs=104,bs=54,h,b;
-  for(;;){x.font=`800 ${hs}px 'Montserrat',sans-serif`;h=lines(x,s.heading,g.tw);x.font=`400 ${bs}px 'Montserrat',sans-serif`;b=lines(x,s.body,g.tw);
-    if((h.length*hs*1.15+b.length*bs*1.4<limit&&[...h].every(l=>{x.font=`800 ${hs}px 'Montserrat',sans-serif`;return x.measureText(l).width<=g.tw}))||hs<30)break;hs-=6;bs=Math.max(30,bs-2)}
+  for(;;){x.font=`800 ${hs}px ${FF()}`;h=lines(x,s.heading,g.tw);x.font=`400 ${bs}px ${FF()}`;b=lines(x,s.body,g.tw);
+    if((h.length*hs*1.15+b.length*bs*1.4<limit&&[...h].every(l=>{x.font=`800 ${hs}px ${FF()}`;return x.measureText(l).width<=g.tw}))||hs<30)break;hs-=6;bs=Math.max(30,bs-2)}
   const th=h.length*hs*1.15+48+b.length*bs*1.4,tx=Math.max(20,Math.min(g.tx,1060-g.tw)),ty=Math.max(20,Math.min(g.ty,1250-th));
   c._tb=[tx,ty,g.tw,th];
-  let y=ty;x.textBaseline="top";x.fillStyle=first?(dark?"#fff":"#2a1a20"):"#14232b";x.font=`800 ${hs}px 'Montserrat',sans-serif`;
+  let y=ty;x.textBaseline="top";x.fillStyle=txtCol||(first?(dark?"#fff":"#2a1a20"):"#14232b");x.font=`800 ${hs}px ${FF()}`;
   for(const l of h){x.fillText(l,tx,y);y+=hs*1.15}
-  y+=48;x.fillStyle=mute;x.font=`400 ${bs}px 'Montserrat',sans-serif`;
+  y+=48;x.fillStyle=mute;x.font=`400 ${bs}px ${FF()}`;
   for(const l of b){x.fillText(l,tx,y);y+=bs*1.4}
   if(last){
-    let fs=40;x.font=`600 ${fs}px 'Montserrat',sans-serif`;
-    while(fs>26&&x.measureText(s.cta).width>780){fs-=2;x.font=`600 ${fs}px 'Montserrat',sans-serif`}
+    let fs=40;x.font=`600 ${fs}px ${FF()}`;
+    while(fs>26&&x.measureText(s.cta).width>780){fs-=2;x.font=`600 ${fs}px ${FF()}`}
     const bw=Math.min(x.measureText(s.cta).width,780)+110,bh=116,by=Math.min(Math.max(y+56,860),1000);
     x.fillStyle=isDark(slideBg)?slideBg:"#590016";rr(x,tx,by,bw,bh,16);x.fill();
     x.fillStyle="#fff";x.textBaseline="middle";x.fillText(s.cta,tx+55,by+bh/2+2);x.textBaseline="top";
-    if(s.link){let ls=34;x.font=`400 ${ls}px 'Montserrat',sans-serif`;while(ls>24&&x.measureText(s.link).width>900){ls-=2;x.font=`400 ${ls}px 'Montserrat',sans-serif`}x.fillStyle=mute;x.fillText(s.link,tx,by+bh+30)}
+    if(s.link){let ls=34;x.font=`400 ${ls}px ${FF()}`;while(ls>24&&x.measureText(s.link).width>900){ls-=2;x.font=`400 ${ls}px ${FF()}`}x.fillStyle=mute;x.fillText(s.link,tx,by+bh+30)}
   }
-  x.font="600 34px 'Montserrat',sans-serif";x.fillStyle=mute;if(c.dataset.page)x.fillText(c.dataset.page,90,1240);
+  x.font=`600 34px ${FF()}`;x.fillStyle=mute;if(c.dataset.page)x.fillText(c.dataset.page,90,1240);
   // logo, top left
   const bx=90,byy=90,bw=300,bhh=110;
   if(logoImg){const w=logoImg.naturalWidth||bw,h2=logoImg.naturalHeight||bhh,r=Math.min(bw/w,bhh/h2,3);x.drawImage(logoImg,bx,byy,w*r,h2*r)}
   else if(!exp){x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle=dark?"rgba(255,255,255,.55)":"rgba(42,26,32,.35)";x.strokeRect(bx,byy,bw,bhh);x.setLineDash([]);
-    x.font="600 28px 'Montserrat',sans-serif";x.fillStyle=dark?"rgba(255,255,255,.75)":"rgba(42,26,32,.55)";x.textBaseline="middle";x.textAlign="center";x.fillText("Your logo",bx+bw/2,byy+bhh/2+1);x.textAlign="left";x.textBaseline="top"}
+    x.font=`600 28px ${FF()}`;x.fillStyle=dark?"rgba(255,255,255,.75)":"rgba(42,26,32,.55)";x.textBaseline="middle";x.textAlign="center";x.fillText("Your logo",bx+bw/2,byy+bhh/2+1);x.textAlign="left";x.textBaseline="top"}
 }
 async function render(){
   $("origin").textContent=data.demo?"A fictional example with an invented company. No AI call was made.":"Drafted by Claude from your transcript. Read it through before you go on. Nothing here has been approved by the customer.";
@@ -348,9 +356,17 @@ $("review").onclick=()=>{
 };
 function redrawAll(){if(!data)return;document.querySelectorAll("#slides canvas").forEach((c,k)=>{if(data.slides[k])draw(c,data.slides[k],k)})}
 const hexOk=v=>/^#[0-9a-f]{6}$/i.test(v);
-$("bg1").oninput=()=>{slideBg=$("bg1").value.toLowerCase();$("bg1hex").value=slideBg;$("bg1hex").removeAttribute("aria-invalid");redrawAll();save()};
+$("bg1").oninput=()=>{slideBg=$("bg1").value.toLowerCase();$("bg1hex").value=slideBg;$("bg1hex").removeAttribute("aria-invalid");txtCheck();redrawAll();save()};
 $("bg1hex").oninput=()=>{let v=$("bg1hex").value.trim();if(v&&v[0]!=="#")v="#"+v;
-  if(hexOk(v)){slideBg=v.toLowerCase();$("bg1").value=slideBg;$("bg1hex").removeAttribute("aria-invalid");redrawAll();save()}else $("bg1hex").setAttribute("aria-invalid","true")};
+  if(hexOk(v)){slideBg=v.toLowerCase();$("bg1").value=slideBg;$("bg1hex").removeAttribute("aria-invalid");txtCheck();redrawAll();save()}else $("bg1hex").setAttribute("aria-invalid","true")};
+
+function txtCheck(){const n=$("txtNote");n.textContent="";if(!txtCol)return;const bad=[];if(contrast(txtCol,slideBg)<3)bad.push("the first slide");if(contrast(txtCol,"#f5f7f8")<3)bad.push("the other slides");
+  if(bad.length)n.textContent="This colour may be hard to read on "+bad.join(" and ")+"."}
+function setTxt(v){txtCol=v;$("txtAuto").hidden=!v;if(v){$("txtc").value=v;$("txthex").value=v}else $("txthex").value="";$("txthex").removeAttribute("aria-invalid");txtCheck();redrawAll();save()}
+$("fontSel").onchange=async()=>{fontKey=$("fontSel").value;redrawAll();save()};
+$("txtc").oninput=()=>setTxt($("txtc").value.toLowerCase());
+$("txthex").oninput=()=>{let v=$("txthex").value.trim();if(!v){setTxt(null);return}if(v[0]!=="#")v="#"+v;if(hexOk(v))setTxt(v.toLowerCase());else $("txthex").setAttribute("aria-invalid","true")};
+$("txtAuto").onclick=()=>setTxt(null);
 function setLogo(url,persist){const im=new Image();
   im.onload=()=>{logoImg=im;$("logoRm").hidden=false;$("logoNote").textContent="";redrawAll();if(persist){try{localStorage.setItem("csa-logo",url)}catch(e){}}};
   im.onerror=()=>{$("logoNote").textContent="That file couldn't be read as an image. Try a PNG, JPG, SVG or WebP."};im.src=url}
@@ -405,7 +421,9 @@ $("pdf").onclick=()=>{
 };
 (async()=>{if(window.claude?.use){sample=await claude.use("sample");downloads=await claude.use("downloads")}})();
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved&&saved.data){({data,src}=saved);if(/^#[0-9a-f]{6}$/i.test(saved.slideBg||"")){slideBg=saved.slideBg;$("bg1").value=slideBg;$("bg1hex").value=slideBg}
+if(saved&&saved.data){({data,src}=saved);if(FONTS[saved.fontKey]){fontKey=saved.fontKey;$("fontSel").value=fontKey}
+  if(hexOk(saved.txtCol||"")){txtCol=saved.txtCol;$("txtc").value=txtCol;$("txthex").value=txtCol;$("txtAuto").hidden=false}
+if(/^#[0-9a-f]{6}$/i.test(saved.slideBg||"")){slideBg=saved.slideBg;$("bg1").value=slideBg;$("bg1hex").value=slideBg}
   if(saved.fl&&PRESETS[saved.fl.preset]){fl={on:!!saved.fl.on,preset:saved.fl.preset,tx:Number.isFinite(saved.fl.tx)?saved.fl.tx:null,ty:Number.isFinite(saved.fl.ty)?saved.fl.ty:null,tw:Number.isFinite(saved.fl.tw)?saved.fl.tw:null};$("vOn").checked=fl.on;$("vBox").hidden=!fl.on;$("vPreset").value=fl.preset}
   $("tx").value=src;$("company").value=saved.company;$("product").value=saved.product||"";$("status").textContent="Restored your last session.";render();showGo=true;setStep(saved.step||1,false)}
 else{loadDemo();setStep(1,false)}

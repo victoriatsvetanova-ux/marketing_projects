@@ -22,7 +22,7 @@ Four steps, each on its own screen with Back and Next buttons.
 
 1. **Interview.** Paste the transcript and enter the customer and the product. If the transcript has no figures showing impact, performance or results, a pop-up offers to go back and add metrics or continue as it is.
 2. **Story.** See what to lead with and the strongest moments, each with a short reason why it works. Edit the case study text.
-3. **Social.** Edit the social post and the carousel. The last slide is a call to action with an editable button and an optional link. The first slide's colour can be changed, a logo can be added, and an optional visual can go below, above or beside the text, which can be moved to line up with it.
+3. **Social.** Edit the social post and the carousel. The last slide is a call to action with an editable button and an optional link. The first slide's colour can be changed, as can the text font (Montserrat, Helvetica, Arial or Times New Roman) and text colour. A logo can be added, and an optional visual can go below, above or beside the text, which can be moved to line up with it.
 4. **Approval.** Download one review PDF with the case study, post and carousel wording. Copy the approval email, whose subject reads "For approval: [customer] x [product] Case Study". Record the customer's reply. The final downloads unlock once it's approved.
 
 ## Decisions I made
